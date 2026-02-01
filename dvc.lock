@@ -1,0 +1,60 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: .\venv\Scripts\python.exe src/data/make_dataset.py 
+      data/raw/UCI_Credit_Card.csv data/processed/
+    deps:
+    - path: data/raw/UCI_Credit_Card.csv
+      hash: md5
+      md5: 50b58a0155974d8d22a10691158c2694
+      size: 2897209
+    - path: src/data/make_dataset.py
+      hash: md5
+      md5: 30cc668ec2334367ec25ed284a1d1acb
+      size: 8944
+    outs:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 834a2e1e44b65e6e01b16e91acd6706d
+      size: 545719
+    - path: data/processed/train.csv
+      hash: md5
+      md5: f02c60531c396e607f3faf603c596d7d
+      size: 2180581
+  train:
+    cmd: ".\\venv\\Scripts\\python.exe src/models/train.py --train-data data/processed/train.csv
+      --test-data data/processed/test.csv --model-type logistic_regression --feature-engineering\n"
+    deps:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 834a2e1e44b65e6e01b16e91acd6706d
+      size: 545719
+    - path: data/processed/train.csv
+      hash: md5
+      md5: f02c60531c396e607f3faf603c596d7d
+      size: 2180581
+    - path: src/features/build_features.py
+      hash: md5
+      md5: e5835945f7be8c30c292f6858149f8d2
+      size: 12502
+    - path: src/models/metrics.py
+      hash: md5
+      md5: 6ada8e4e85bac33b1b90e3b509103771
+      size: 9504
+    - path: src/models/pipeline.py
+      hash: md5
+      md5: 88a95b545e4639e8e7aeb7fbca695de7
+      size: 8644
+    - path: src/models/train.py
+      hash: md5
+      md5: ff8e7e7ea09a96ce8a52c1cf12efcb63
+      size: 12940
+    outs:
+    - path: metrics.json
+      hash: md5
+      md5: e8bb0a491e9c2ddb84e9ca233bcf178d
+      size: 501
+    - path: models/logistic_regression_model.pkl
+      hash: md5
+      md5: 65ba418fdf5720752cf93af3607c168a
+      size: 8058
