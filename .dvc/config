@@ -1,0 +1,23 @@
+# DVC remote storage configuration
+# Uncomment and configure for your needs
+
+# Local remote (for testing)
+# ['remote "local"']
+#     url = /tmp/dvc-storage
+
+# S3 remote
+# ['remote "s3"']
+#     url = s3://my-bucket/dvc-storage
+#     region = us-east-1
+
+# Google Cloud Storage
+# ['remote "gcs"']
+#     url = gs://my-bucket/dvc-storage
+
+# Azure Blob Storage
+# ['remote "azure"']
+#     url = azure://my-container/dvc-storage
+
+[core]
+    remote = local
+    autostage = true
