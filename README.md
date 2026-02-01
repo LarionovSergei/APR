@@ -1,158 +1,571 @@
-# Credit Default Prediction - PD Model Pipeline
+# 💳 Credit Default Prediction - PD Model Pipeline
 
-Автоматизированный ML-пайплайн для предсказания вероятности дефолта клиента (PD-модель).
+[![Python](https://img.shields.io/badge/Python-3.9+-blue.svg)](https://www.python.org/)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
 
-## Описание проекта
+Автоматизированный end-to-end ML-пайплайн для предсказания вероятности дефолта клиента кредитной карты (PD-модель) с использованием современных практик MLOps.
 
-Проект реализует сквозной (end-to-end) автоматизированный пайплайн разработки, тестирования, развёртывания и мониторинга модели машинного обучения для предсказания вероятности дефолта клиента в финансовой сфере.
+## 📋 Описание проекта
 
-**Датасет:** Default of Credit Card Clients Dataset (UCI Machine Learning Repository)
+Проект реализует сквозной автоматизированный пайплайн разработки, тестирования, развёртывания и мониторинга модели машинного обучения для предсказания вероятности дефолта клиента в финансовой сфере.
 
-## Структура проекта
+**Датасет:** [Default of Credit Card Clients Dataset](https://archive.ics.uci.edu/ml/datasets/default+of+credit+card+clients) (UCI Machine Learning Repository)
+- 30,000 клиентов с данными о кредитных картах
+- 23 признака (демографические, история платежей, суммы счетов)
+- Бинарная классификация: дефолт (1) или нет дефолта (0)
 
-```
-.
-├── data/
-│   ├── raw/              # Исходные данные
-│   ├── interim/          # Промежуточные данные
-│   └── processed/        # Обработанные данные для обучения
-├── models/               # Обученные модели (версионируются DVC)
-├── notebooks/            # Jupyter notebooks для EDA и экспериментов
-├── reports/              # Отчёты и визуализации
-│   └── figures/          # Графики
-├── src/
-│   ├── data/            # Скрипты загрузки и обработки данных
-│   ├── features/        # Feature engineering
-│   ├── models/          # Обучение и предсказание
-│   └── api/             # FastAPI приложение
-├── tests/               # Unit-тесты
-├── .github/
-│   └── workflows/       # GitHub Actions CI/CD
-├── requirements.txt     # Зависимости Python
-├── setup.py            # Установка пакета
-├── pyproject.toml      # Конфигурация инструментов
-├── dvc.yaml            # DVC pipeline
-└── Dockerfile          # Docker контейнер
+## 🏗️ Структура проекта
 
 ```
+📦 APR/
+├── 📂 data/
+│   ├── 📂 raw/                      # Исходные данные (версионируются DVC)
+│   ├── 📂 interim/                  # Промежуточные данные
+│   ├── 📂 processed/                # Обработанные данные для обучения
+│   └── 📄 DATASET_INSTRUCTIONS.md  # Инструкции по загрузке данных
+│
+├── 📂 models/                       # Обученные модели (версионируются DVC)
+│   └── logistic_regression_model.pkl
+│
+├── 📂 notebooks/                    # Jupyter notebooks
+│   ├── 01_exploratory_data_analysis.ipynb
+│   └── README.md
+│
+├── 📂 reports/                      # Отчёты и визуализации
+│   ├── 📂 figures/                 # Графики (ROC, confusion matrix, и др.)
+│   └── 📂 monitoring/              # Отчёты мониторинга дрифта
+│
+├── 📂 src/                          # Исходный код проекта
+│   ├── 📂 data/                    # Обработка данных
+│   │   ├── __init__.py
+│   │   ├── download_data.py        # Загрузка датасета
+│   │   ├── make_dataset.py         # Очистка и разделение данных
+│   │   ├── utils.py                # Вспомогательные функции
+│   │   └── validation.py           # Валидация данных (Great Expectations)
+│   │
+│   ├── 📂 features/                # Feature engineering
+│   │   ├── __init__.py
+│   │   └── build_features.py       # Создание признаков
+│   │
+│   ├── 📂 models/                  # Обучение моделей
+│   │   ├── __init__.py
+│   │   ├── pipeline.py             # Sklearn Pipeline
+│   │   ├── train.py                # Обучение с MLflow
+│   │   ├── run_experiments.py      # Запуск экспериментов
+│   │   └── metrics.py              # Расчёт метрик
+│   │
+│   ├── 📂 api/                     # FastAPI приложение
+│   │   ├── __init__.py
+│   │   └── app.py                  # REST API
+│   │
+│   └── 📂 monitoring/              # Мониторинг
+│       ├── __init__.py
+│       └── drift_monitor.py        # Мониторинг дрифта (PSI)
+│
+├── 📂 tests/                        # Unit-тесты (pytest)
+│   ├── __init__.py
+│   ├── test_data_processing.py
+│   ├── test_features.py
+│   └── test_models.py
+│
+├── 📂 .github/workflows/            # CI/CD
+│   └── ci-cd.yml                   # GitHub Actions
+│
+├── 📂 .dvc/                         # DVC конфигурация
+│   └── config
+│
+├── 📄 dvc.yaml                     # DVC pipeline
+├── 📄 Dockerfile                   # Docker образ
+├── 📄 .dockerignore
+├── 📄 requirements.txt             # Python зависимости
+├── 📄 setup.py                     # Установка пакета
+├── 📄 pyproject.toml               # Конфигурация инструментов
+├── 📄 pytest.ini                   # Конфигурация pytest
+├── 📄 .gitignore
+├── 📄 DVC_INSTRUCTIONS.md          # Инструкции по DVC
+├── 📄 DOCKER_INSTRUCTIONS.md       # Инструкции по Docker
+└── 📄 README.md                    # Этот файл
+```
 
-## Установка
+## 🚀 Быстрый старт
 
 ### Требования
+
 - Python 3.9+
 - Git
-- DVC
-- Docker (опционально)
+- DVC (опционально, для версионирования данных)
+- Docker (опционально, для контейнеризации)
 
-### Шаги установки
+### Установка
 
-1. Клонируйте репозиторий:
+1. **Клонируйте репозиторий:**
 ```bash
 git clone <repository-url>
 cd APR
 ```
 
-2. Создайте виртуальное окружение:
+2. **Создайте виртуальное окружение:**
 ```bash
 python -m venv venv
-source venv/bin/activate  # Linux/Mac
-# или
-venv\Scripts\activate  # Windows
+
+# Linux/Mac
+source venv/bin/activate
+
+# Windows
+venv\Scripts\activate
 ```
 
-3. Установите зависимости:
+3. **Установите зависимости:**
 ```bash
+pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-4. Инициализируйте DVC:
+4. **Загрузите датасет:**
 ```bash
-dvc init
+# Автоматическая загрузка
+python src/data/download_data.py
+
+# Или следуйте инструкциям в data/DATASET_INSTRUCTIONS.md для ручной загрузки
 ```
 
-## Использование
-
-### 1. Загрузка и подготовка данных
+5. **Подготовьте данные:**
 ```bash
-python src/data/make_dataset.py
+python src/data/make_dataset.py data/raw/UCI_Credit_Card.csv data/processed/
 ```
 
-### 2. Запуск DVC пайплайна
+### Быстрый запуск обучения
+
 ```bash
-dvc repro
+# Обучение базовой модели
+python src/models/train.py --model-type logistic_regression
+
+# Обучение с подбором гиперпараметров
+python src/models/train.py --model-type gradient_boosting --hyperparameter-tuning
+
+# Запуск всех экспериментов
+python src/models/run_experiments.py
 ```
 
-### 3. Обучение модели с MLflow
+### Запуск API
+
 ```bash
-python src/models/train.py
+# Запуск FastAPI сервера
+uvicorn src.api.app:app --reload
+
+# API будет доступен по адресу http://localhost:8000
+# Документация: http://localhost:8000/docs
 ```
 
-### 4. Просмотр экспериментов в MLflow
+### Просмотр экспериментов MLflow
+
 ```bash
 mlflow ui
+
+# Откройте http://localhost:5000 в браузере
 ```
 
-### 5. Запуск API
+## 📚 Основные компоненты
+
+### 1️⃣ Обработка данных
+
+**Загрузка и очистка:**
 ```bash
-uvicorn src.api.app:app --reload
+# Загрузка датасета
+python src/data/download_data.py
+
+# Подготовка данных (очистка, разделение на train/test)
+python src/data/make_dataset.py data/raw/UCI_Credit_Card.csv data/processed/
 ```
 
-API будет доступен по адресу: http://localhost:8000
-
-### 6. Тестирование
+**Валидация данных (Great Expectations):**
 ```bash
-pytest tests/
+# Валидация данных
+python src/data/validation.py data/processed/train.csv
 ```
 
-## Docker
+### 2️⃣ Feature Engineering
+
+Автоматическое создание признаков:
+- Биннинг возраста (AGE_GROUP, IS_YOUNG, IS_SENIOR)
+- Агрегированные признаки из истории платежей (PAY_MAX, PAY_MEAN, PAY_DELAY_COUNT)
+- Признаки из счетов (BILL_MEAN, BILL_MAX, BILL_STD)
+- Отношения признаков (PAYMENT_TO_BILL_RATIO, CREDIT_UTILIZATION)
+- Тренды платежей (BILL_TREND, PAYMENT_INCREASING)
+
+```python
+from src.features.build_features import CreditFeatureEngineer
+
+engineer = CreditFeatureEngineer()
+X_with_features = engineer.fit_transform(X)
+```
+
+### 3️⃣ Обучение моделей
+
+**Доступные модели:**
+- Logistic Regression
+- Random Forest
+- Gradient Boosting
+
+**Обучение с разными параметрами:**
+```bash
+# Базовая модель
+python src/models/train.py --model-type logistic_regression
+
+# С feature engineering
+python src/models/train.py --model-type random_forest --feature-engineering
+
+# С подбором гиперпараметров
+python src/models/train.py --model-type gradient_boosting --feature-engineering --hyperparameter-tuning
+```
+
+**Запуск всех экспериментов (6 экспериментов):**
+```bash
+python src/models/run_experiments.py
+```
+
+### 4️⃣ MLflow Tracking
+
+Все эксперименты автоматически логируются в MLflow:
+- Параметры модели
+- Метрики (ROC-AUC, F1, Precision, Recall)
+- Артефакты (графики, модели)
+
+```bash
+# Запуск MLflow UI
+mlflow ui
+
+# Просмотр в браузере
+open http://localhost:5000
+```
+
+### 5️⃣ DVC Pipeline
+
+**Запуск полного пайплайна:**
+```bash
+# Выполнить все стадии
+dvc repro
+
+# Показать граф пайплайна
+dvc dag
+
+# Просмотр метрик
+dvc metrics show
+```
+
+**Версионирование данных и моделей:**
+```bash
+# Добавить данные под версионный контроль
+dvc add data/raw/UCI_Credit_Card.csv
+
+# Отправить в remote storage
+dvc push
+
+# Скачать данные
+dvc pull
+```
+
+См. подробнее: [DVC_INSTRUCTIONS.md](DVC_INSTRUCTIONS.md)
+
+### 6️⃣ REST API (FastAPI)
+
+**Запуск API:**
+```bash
+uvicorn src.api.app:app --host 0.0.0.0 --port 8000
+```
+
+**Endpoints:**
+- `GET /` - информация об API
+- `GET /health` - health check
+- `GET /model_info` - информация о модели
+- `POST /predict` - предсказание для одного клиента
+- `POST /predict_batch` - batch предсказание
+
+**Пример запроса:**
+```bash
+curl -X POST "http://localhost:8000/predict" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "LIMIT_BAL": 20000,
+    "SEX": 2,
+    "EDUCATION": 2,
+    "MARRIAGE": 1,
+    "AGE": 24,
+    "PAY_0": 2,
+    "PAY_2": 2,
+    "PAY_3": -1,
+    "PAY_4": -1,
+    "PAY_5": -2,
+    "PAY_6": -2,
+    "BILL_AMT1": 3913,
+    "BILL_AMT2": 3102,
+    "BILL_AMT3": 689,
+    "BILL_AMT4": 0,
+    "BILL_AMT5": 0,
+    "BILL_AMT6": 0,
+    "PAY_AMT1": 0,
+    "PAY_AMT2": 689,
+    "PAY_AMT3": 0,
+    "PAY_AMT4": 0,
+    "PAY_AMT5": 0,
+    "PAY_AMT6": 0
+  }'
+```
+
+**Интерактивная документация:**
+- Swagger UI: http://localhost:8000/docs
+- ReDoc: http://localhost:8000/redoc
+
+### 7️⃣ Мониторинг дрифта данных (PSI)
+
+```bash
+# Мониторинг дрифта
+python src/monitoring/drift_monitor.py \
+  --baseline data/processed/train.csv \
+  --new-data data/processed/test.csv
+
+# С симуляцией дрифта
+python src/monitoring/drift_monitor.py \
+  --baseline data/processed/train.csv \
+  --new-data data/processed/test.csv \
+  --simulate \
+  --drift-factor 0.3
+```
+
+**Интерпретация PSI:**
+- PSI < 0.1: нет значительного дрифта ✓
+- 0.1 ≤ PSI < 0.2: небольшой дрифт ⚠
+- PSI ≥ 0.2: значительный дрифт, рекомендуется переобучение ✗
+
+### 8️⃣ Тестирование
+
+```bash
+# Запуск всех тестов
+pytest tests/ -v
+
+# С покрытием кода
+pytest tests/ --cov=src --cov-report=html
+
+# Запуск конкретного теста
+pytest tests/test_data_processing.py -v
+```
+
+## 🐳 Docker
 
 ### Сборка образа
 ```bash
-docker build -t credit-default-api .
+docker build -t credit-default-api:latest .
 ```
 
 ### Запуск контейнера
 ```bash
-docker run -p 8000:8000 credit-default-api
+docker run -d -p 8000:8000 --name credit-api credit-default-api:latest
 ```
 
-## CI/CD
-
-Проект использует GitHub Actions для автоматического:
-- Запуска тестов
-- Проверки качества кода (flake8, black)
-- Валидации данных (Great Expectations)
-
-## Мониторинг
-
-Скрипт мониторинга дрифта данных:
+### Проверка работы
 ```bash
-python src/monitoring/drift_monitor.py
+# Проверка статуса
+docker ps
+
+# Логи
+docker logs -f credit-api
+
+# Health check
+curl http://localhost:8000/health
+
+# Остановка
+docker stop credit-api
+
+# Удаление
+docker rm credit-api
 ```
 
-## Технологический стек
+См. подробнее: [DOCKER_INSTRUCTIONS.md](DOCKER_INSTRUCTIONS.md)
 
-- **ML Framework:** scikit-learn, XGBoost, LightGBM
-- **Experiment Tracking:** MLflow
-- **Data Validation:** Great Expectations
-- **Version Control:** Git, DVC
-- **API:** FastAPI
-- **Testing:** pytest
-- **CI/CD:** GitHub Actions
+## 🔄 CI/CD (GitHub Actions)
+
+Автоматизированный pipeline запускается при каждом push/PR:
+
+**Этапы:**
+1. **Code Quality** - flake8, black, isort
+2. **Tests** - pytest с coverage
+3. **Data Validation** - Great Expectations
+4. **Docker Build** - сборка и тестирование образа (на main)
+
+Конфигурация: [.github/workflows/ci-cd.yml](.github/workflows/ci-cd.yml)
+
+## 🛠️ Технологический стек
+
+### Machine Learning
+- **Framework:** scikit-learn 1.3+
+- **Models:** Logistic Regression, Random Forest, Gradient Boosting
+- **Additional:** XGBoost, LightGBM, imbalanced-learn
+
+### MLOps Tools
+- **Experiment Tracking:** MLflow 2.5+
+- **Data Validation:** Great Expectations 0.18+
+- **Version Control:** DVC 3.0+
+- **Pipeline Orchestration:** DVC pipelines
+
+### API & Deployment
+- **API Framework:** FastAPI 0.100+
+- **Server:** Uvicorn
 - **Containerization:** Docker
+- **CI/CD:** GitHub Actions
 
-## Метрики качества
+### Data Processing
+- **Core:** pandas 2.0+, NumPy 1.24+
+- **Visualization:** matplotlib, seaborn, plotly
+
+### Code Quality
+- **Testing:** pytest, pytest-cov
+- **Linting:** flake8, pylint
+- **Formatting:** black, isort
+
+### Development
+- **Notebooks:** Jupyter, IPython
+- **Environment:** Python 3.9+
+
+## 📊 Метрики качества модели
 
 Модель оценивается по следующим метрикам:
-- ROC-AUC
-- Precision
-- Recall
-- F1-Score
 
-## Авторы
+- **ROC-AUC** - площадь под ROC-кривой (основная метрика)
+- **Precision** - точность предсказаний дефолта
+- **Recall** - полнота (чувствительность)
+- **F1-Score** - гармоническое среднее Precision и Recall
+- **Confusion Matrix** - матрица ошибок
 
-[Ваше имя]
+**Дополнительно:**
+- ROC-кривая
+- Precision-Recall кривая
+- Feature importance
+- Population Stability Index (PSI) для мониторинга дрифта
 
-## Лицензия
+## 🎯 Примеры использования
 
-MIT License
+### Python API
+
+```python
+# Загрузка и обучение модели
+from src.data.make_dataset import load_data, clean_data, split_data
+from src.features.build_features import CreditFeatureEngineer
+from src.models.pipeline import create_model_pipeline
+from src.models.metrics import evaluate_model
+
+# Загрузка данных
+X_train, X_test, y_train, y_test = load_data('data/processed/train.csv', 'data/processed/test.csv')
+
+# Feature engineering
+engineer = CreditFeatureEngineer()
+X_train_fe = engineer.fit_transform(X_train)
+X_test_fe = engineer.transform(X_test)
+
+# Обучение
+pipeline = create_model_pipeline('gradient_boosting')
+pipeline.fit(X_train_fe, y_train)
+
+# Оценка
+metrics = evaluate_model(pipeline, X_test_fe, y_test, output_dir='reports/figures')
+print(f"ROC-AUC: {metrics['roc_auc']:.4f}")
+```
+
+### REST API
+
+```python
+import requests
+
+# Данные клиента
+client_data = {
+    "LIMIT_BAL": 50000,
+    "SEX": 1,
+    "EDUCATION": 1,
+    "MARRIAGE": 2,
+    "AGE": 35,
+    "PAY_0": 0,
+    "PAY_2": 0,
+    "PAY_3": 0,
+    "PAY_4": 0,
+    "PAY_5": -1,
+    "PAY_6": -1,
+    "BILL_AMT1": 12000,
+    "BILL_AMT2": 11000,
+    "BILL_AMT3": 10500,
+    "BILL_AMT4": 10000,
+    "BILL_AMT5": 9500,
+    "BILL_AMT6": 9000,
+    "PAY_AMT1": 2000,
+    "PAY_AMT2": 2000,
+    "PAY_AMT3": 1500,
+    "PAY_AMT4": 1500,
+    "PAY_AMT5": 1000,
+    "PAY_AMT6": 1000
+}
+
+# Предсказание
+response = requests.post("http://localhost:8000/predict", json=client_data)
+result = response.json()
+
+print(f"Prediction: {result['default_prediction']}")
+print(f"Probability: {result['default_probability']:.2%}")
+print(f"Risk Level: {result['risk_level']}")
+```
+
+## 📈 Workflow проекта
+
+```mermaid
+graph LR
+    A[Raw Data] -->|make_dataset| B[Processed Data]
+    B -->|Feature Engineering| C[Enhanced Features]
+    C -->|Train Model| D[Trained Model]
+    D -->|Evaluate| E[Metrics & Reports]
+    D -->|Deploy| F[FastAPI Service]
+    F -->|Monitor| G[Drift Detection]
+    G -->|Alert| C
+    
+    B -.->|Validate| H[Great Expectations]
+    D -.->|Track| I[MLflow]
+    D -.->|Version| J[DVC]
+    F -.->|Test| K[CI/CD]
+```
+
+## 🔍 Troubleshooting
+
+### Проблема: Модуль не найден
+
+```bash
+# Убедитесь что вы в правильной директории и виртуальное окружение активировано
+pip install -e .
+```
+
+### Проблема: Датасет не загружается
+
+Следуйте инструкциям в [data/DATASET_INSTRUCTIONS.md](data/DATASET_INSTRUCTIONS.md) для ручной загрузки.
+
+### Проблема: MLflow UI не запускается
+
+```bash
+# Убедитесь что порт 5000 свободен
+mlflow ui --port 5001
+```
+
+### Проблема: Docker образ не собирается
+
+```bash
+# Убедитесь что модель существует
+ls -la models/
+
+# Пересоберите с нуля
+docker build --no-cache -t credit-default-api:latest .
+```
+
+### Проблема: Тесты падают
+
+```bash
+# Установите тестовые зависимости
+pip install pytest pytest-cov pytest-mock
+
+# Запустите конкретный тест для диагностики
+pytest tests/test_data_processing.py::TestDataCleaning::test_clean_data_preserves_valid_data -v
+```
