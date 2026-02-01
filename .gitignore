@@ -149,3 +149,8 @@ Thumbs.db
 
 # Project specific
 *.pdf
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*

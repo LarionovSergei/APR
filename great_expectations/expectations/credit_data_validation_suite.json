@@ -1,0 +1,625 @@
+{
+  "expectations": [
+    {
+      "id": "b5d517b2-0b88-460e-81a8-494dd7a38d51",
+      "kwargs": {
+        "column": "PAY_AMT6"
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_to_exist"
+    },
+    {
+      "id": "a8f5e3e9-d700-4867-a8bb-4cd7df9c9048",
+      "kwargs": {
+        "column": "LIMIT_BAL"
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "e89101d5-e1e6-41da-aeae-e3284d9554af",
+      "kwargs": {
+        "column": "SEX"
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "73cb37a7-df77-4740-bf68-c9ab8659fca9",
+      "kwargs": {
+        "column": "EDUCATION"
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "9d6f723c-f781-4dfd-a011-be5491d080f4",
+      "kwargs": {
+        "column": "MARRIAGE"
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "b8137345-115f-4b46-bed1-d279dbd1b35b",
+      "kwargs": {
+        "column": "AGE"
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "d66c4b0b-e55e-413a-9bdd-8525e76c28cc",
+      "kwargs": {
+        "column": "PAY_0"
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "19228ccb-e694-40ba-80e3-70263ecbc28f",
+      "kwargs": {
+        "column": "PAY_2"
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "a649bfa3-52e1-48fc-9c83-0ee3300a30b8",
+      "kwargs": {
+        "column": "PAY_3"
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "526cb953-595e-462f-9517-18892eafbf36",
+      "kwargs": {
+        "column": "PAY_4"
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "32908965-991f-443d-8551-4101ad0354dc",
+      "kwargs": {
+        "column": "PAY_5"
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "1dbb26af-d6ec-4abc-bb68-855fdfcbd0d2",
+      "kwargs": {
+        "column": "PAY_6"
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "48760b26-cff2-45c3-a6db-bf65827cb6da",
+      "kwargs": {
+        "column": "BILL_AMT1"
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "c239ca7f-e122-41f9-9086-b9f72aaa7be8",
+      "kwargs": {
+        "column": "BILL_AMT2"
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "c3f435a3-6e1f-4686-a51e-105dfa56ac46",
+      "kwargs": {
+        "column": "BILL_AMT3"
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "c813e6bb-cf25-42ad-a37d-9d1d418bcdca",
+      "kwargs": {
+        "column": "BILL_AMT4"
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "b135f7d9-0d4b-4a12-953f-a8ab7c386aa6",
+      "kwargs": {
+        "column": "BILL_AMT5"
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "a9a96e4d-83db-4e0b-b1a9-cd36338db795",
+      "kwargs": {
+        "column": "BILL_AMT6"
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "2e2690fe-7813-4c2c-b73d-3093b8f621c7",
+      "kwargs": {
+        "column": "PAY_AMT1"
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "4a405a8d-2a87-40bd-b737-f0bd90b94606",
+      "kwargs": {
+        "column": "PAY_AMT2"
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "90d680ab-ddc7-4a66-8a57-5d96f4107686",
+      "kwargs": {
+        "column": "PAY_AMT3"
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "46475eac-e114-4883-85bc-8584e6c27ea7",
+      "kwargs": {
+        "column": "PAY_AMT4"
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "7af2336c-41a6-470c-97dc-1c95f4e31636",
+      "kwargs": {
+        "column": "PAY_AMT5"
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "6ecce589-b462-4f85-9254-b47c752305de",
+      "kwargs": {
+        "column": "PAY_AMT6"
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_not_be_null"
+    },
+    {
+      "id": "21cdd625-1e9e-40c6-bb3d-2ddfa256a8d8",
+      "kwargs": {
+        "column": "LIMIT_BAL",
+        "max_value": 10000000.0,
+        "min_value": 0.0
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_between"
+    },
+    {
+      "id": "d94fa7d6-e7b9-4365-8364-f7138b8cb446",
+      "kwargs": {
+        "column": "AGE",
+        "max_value": 100.0,
+        "min_value": 18.0
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_between"
+    },
+    {
+      "id": "f2ef67fa-3903-4dcb-89b2-ba84b4f65102",
+      "kwargs": {
+        "column": "SEX",
+        "value_set": [
+          1,
+          2
+        ]
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_in_set"
+    },
+    {
+      "id": "f62af7db-d179-478a-a3be-5d7c5d41fdcd",
+      "kwargs": {
+        "column": "EDUCATION",
+        "value_set": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_in_set"
+    },
+    {
+      "id": "f595052b-de10-4f7a-88ba-dfc79a5eeaf9",
+      "kwargs": {
+        "column": "MARRIAGE",
+        "value_set": [
+          1,
+          2,
+          3
+        ]
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_in_set"
+    },
+    {
+      "id": "0ff33ee1-f520-48c9-9ebc-daed89103579",
+      "kwargs": {
+        "column": "LIMIT_BAL",
+        "type_list": [
+          "int64",
+          "int32",
+          "int"
+        ]
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_in_type_list"
+    },
+    {
+      "id": "f0eccc27-3189-4a59-a2d9-4f98b97bd6ad",
+      "kwargs": {
+        "column": "SEX",
+        "type_list": [
+          "int64",
+          "int32",
+          "int"
+        ]
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_in_type_list"
+    },
+    {
+      "id": "f3e4a60b-618a-4287-bd29-1350df27cef2",
+      "kwargs": {
+        "column": "EDUCATION",
+        "type_list": [
+          "int64",
+          "int32",
+          "int"
+        ]
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_in_type_list"
+    },
+    {
+      "id": "d9c17c94-5b24-4894-826d-60586db705dc",
+      "kwargs": {
+        "column": "MARRIAGE",
+        "type_list": [
+          "int64",
+          "int32",
+          "int"
+        ]
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_in_type_list"
+    },
+    {
+      "id": "a07ddd87-a672-4876-b9aa-abee66eef65f",
+      "kwargs": {
+        "column": "AGE",
+        "type_list": [
+          "int64",
+          "int32",
+          "int"
+        ]
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_in_type_list"
+    },
+    {
+      "id": "51a3daaa-590f-4d36-8b4a-294dc40f1f36",
+      "kwargs": {
+        "column": "PAY_0",
+        "type_list": [
+          "int64",
+          "int32",
+          "int"
+        ]
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_in_type_list"
+    },
+    {
+      "id": "656f33cc-24e8-409b-ae23-18054c09f164",
+      "kwargs": {
+        "column": "PAY_2",
+        "type_list": [
+          "int64",
+          "int32",
+          "int"
+        ]
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_in_type_list"
+    },
+    {
+      "id": "45057618-a4ca-4e69-9776-ade4f903af1f",
+      "kwargs": {
+        "column": "PAY_3",
+        "type_list": [
+          "int64",
+          "int32",
+          "int"
+        ]
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_in_type_list"
+    },
+    {
+      "id": "c41761cc-e58d-4312-997f-0f4952f4f17b",
+      "kwargs": {
+        "column": "PAY_4",
+        "type_list": [
+          "int64",
+          "int32",
+          "int"
+        ]
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_in_type_list"
+    },
+    {
+      "id": "329382db-9792-4d26-8f8b-35875896a8d0",
+      "kwargs": {
+        "column": "PAY_5",
+        "type_list": [
+          "int64",
+          "int32",
+          "int"
+        ]
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_in_type_list"
+    },
+    {
+      "id": "5dae049b-33d0-4cb5-bd1d-d5cdb6fb8ef3",
+      "kwargs": {
+        "column": "PAY_6",
+        "type_list": [
+          "int64",
+          "int32",
+          "int"
+        ]
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_in_type_list"
+    },
+    {
+      "id": "89c464dc-4bf8-4855-b6aa-e00cbd86b28b",
+      "kwargs": {
+        "column": "BILL_AMT1",
+        "type_list": [
+          "int64",
+          "int32",
+          "int"
+        ]
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_in_type_list"
+    },
+    {
+      "id": "9a3ac240-f845-4c88-8e8a-e1561a5f4e18",
+      "kwargs": {
+        "column": "BILL_AMT2",
+        "type_list": [
+          "int64",
+          "int32",
+          "int"
+        ]
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_in_type_list"
+    },
+    {
+      "id": "50608881-6fc9-48f4-a649-9f8c14272c4a",
+      "kwargs": {
+        "column": "BILL_AMT3",
+        "type_list": [
+          "int64",
+          "int32",
+          "int"
+        ]
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_in_type_list"
+    },
+    {
+      "id": "92531be5-9173-4cad-9366-f644677c1eee",
+      "kwargs": {
+        "column": "BILL_AMT4",
+        "type_list": [
+          "int64",
+          "int32",
+          "int"
+        ]
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_in_type_list"
+    },
+    {
+      "id": "c184d39a-aafa-43c0-9d75-60dca9982dd6",
+      "kwargs": {
+        "column": "BILL_AMT5",
+        "type_list": [
+          "int64",
+          "int32",
+          "int"
+        ]
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_in_type_list"
+    },
+    {
+      "id": "f8bb40f8-2c92-4e05-8965-9ac273023a0a",
+      "kwargs": {
+        "column": "BILL_AMT6",
+        "type_list": [
+          "int64",
+          "int32",
+          "int"
+        ]
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_in_type_list"
+    },
+    {
+      "id": "cbe8e063-b12a-40f0-a5fe-9582e1879667",
+      "kwargs": {
+        "column": "PAY_AMT1",
+        "type_list": [
+          "int64",
+          "int32",
+          "int"
+        ]
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_in_type_list"
+    },
+    {
+      "id": "debe88d4-d614-4183-8115-b9f45c8bedd4",
+      "kwargs": {
+        "column": "PAY_AMT2",
+        "type_list": [
+          "int64",
+          "int32",
+          "int"
+        ]
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_in_type_list"
+    },
+    {
+      "id": "9e2e0ff4-22d8-445c-b2c3-7365ebbac676",
+      "kwargs": {
+        "column": "PAY_AMT3",
+        "type_list": [
+          "int64",
+          "int32",
+          "int"
+        ]
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_in_type_list"
+    },
+    {
+      "id": "76e909eb-51dd-4b4d-b02a-171020a12086",
+      "kwargs": {
+        "column": "PAY_AMT4",
+        "type_list": [
+          "int64",
+          "int32",
+          "int"
+        ]
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_in_type_list"
+    },
+    {
+      "id": "d322f740-14d6-4adb-828a-66af822c4193",
+      "kwargs": {
+        "column": "PAY_AMT5",
+        "type_list": [
+          "int64",
+          "int32",
+          "int"
+        ]
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_in_type_list"
+    },
+    {
+      "id": "2d733428-cdb4-49f3-9a00-1971edbceb5c",
+      "kwargs": {
+        "column": "PAY_AMT6",
+        "type_list": [
+          "int64",
+          "int32",
+          "int"
+        ]
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_in_type_list"
+    },
+    {
+      "id": "0ce6ff32-8c12-4c54-8f22-e981c0808dba",
+      "kwargs": {
+        "column": "default payment next month",
+        "value_set": [
+          0,
+          1
+        ]
+      },
+      "meta": {},
+      "severity": "critical",
+      "type": "expect_column_values_to_be_in_set"
+    }
+  ],
+  "id": "3c43bb35-737a-4f3a-8604-586ed7169aad",
+  "meta": {
+    "great_expectations_version": "1.11.3"
+  },
+  "name": "credit_data_validation_suite",
+  "notes": null
+}

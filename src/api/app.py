@@ -12,6 +12,9 @@ from pathlib import Path
 import logging
 from typing import Optional
 import sys
+import os
+import time
+from prometheus_client import Counter, Histogram, make_asgi_app
 
 # Добавляем src в путь
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -20,7 +23,8 @@ from src.features.build_features import CreditFeatureEngineer
 
 
 # Настройка логирования
-logging.basicConfig(level=logging.INFO)
+LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
+logging.basicConfig(level=getattr(logging, LOG_LEVEL, logging.INFO))
 logger = logging.getLogger(__name__)
 
 
@@ -33,11 +37,54 @@ app = FastAPI(
     redoc_url="/redoc"
 )
 
+# Prometheus metrics
+REQUEST_COUNT = Counter(
+    "api_requests_total",
+    "Total number of API requests",
+    ["method", "endpoint", "status_code"]
+)
+REQUEST_LATENCY = Histogram(
+    "api_request_latency_seconds",
+    "API request latency in seconds",
+    ["method", "endpoint"]
+)
+PREDICTION_COUNT = Counter(
+    "api_predictions_total",
+    "Total number of predictions by risk level",
+    ["risk_level"]
+)
+
+
+@app.middleware("http")
+async def metrics_middleware(request, call_next):
+    start_time = time.perf_counter()
+    response = None
+    try:
+        response = await call_next(request)
+        return response
+    finally:
+        if request.url.path != "/metrics":
+            status_code = response.status_code if response else 500
+            REQUEST_COUNT.labels(
+                method=request.method,
+                endpoint=request.url.path,
+                status_code=str(status_code)
+            ).inc()
+            REQUEST_LATENCY.labels(
+                method=request.method,
+                endpoint=request.url.path
+            ).observe(time.perf_counter() - start_time)
+
+
+metrics_app = make_asgi_app()
+app.mount("/metrics", metrics_app)
+
 
 # Глобальные переменные для модели
 MODEL = None
 FEATURE_ENGINEER = None
-MODEL_PATH = Path("models/logistic_regression_model.pkl")
+MODEL_PATH = Path(os.getenv("MODEL_PATH", "models/logistic_regression_model.pkl"))
+APP_SECRET_KEY = os.getenv("APP_SECRET_KEY")
 
 
 # Pydantic модель для входных данных
@@ -161,7 +208,8 @@ async def root():
         "message": "Credit Default Prediction API",
         "version": "1.0.0",
         "status": "running",
-        "model_loaded": MODEL is not None
+        "model_loaded": MODEL is not None,
+        "secret_configured": bool(APP_SECRET_KEY)
     }
 
 
@@ -170,7 +218,8 @@ async def health_check():
     """Health check endpoint"""
     return {
         "status": "healthy",
-        "model_loaded": MODEL is not None
+        "model_loaded": MODEL is not None,
+        "secret_configured": bool(APP_SECRET_KEY)
     }
 
 
@@ -214,6 +263,8 @@ async def predict(data: ClientData):
             risk_level = "MEDIUM"
         else:
             risk_level = "HIGH"
+
+        PREDICTION_COUNT.labels(risk_level=risk_level).inc()
         
         logger.info(f"Prediction: {prediction}, Probability: {probability:.4f}, Risk: {risk_level}")
         
@@ -270,6 +321,8 @@ async def predict_batch(data: list[ClientData]):
                 risk_level = "MEDIUM"
             else:
                 risk_level = "HIGH"
+
+            PREDICTION_COUNT.labels(risk_level=risk_level).inc()
             
             results.append({
                 "default_prediction": int(pred),

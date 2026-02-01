@@ -10,11 +10,13 @@ setup(
     install_requires=[
         'numpy',
         'pandas',
-        'scikit-learn',
+        'scikit-learn==1.8.0',
         'mlflow',
         'great-expectations',
         'dvc',
         'fastapi',
         'uvicorn',
+        'prometheus-client',
+        'xlrd',
     ],
 )

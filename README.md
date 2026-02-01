@@ -36,6 +36,15 @@
 │   ├── 📂 figures/                 # Графики (ROC, confusion matrix, и др.)
 │   └── 📂 monitoring/              # Отчёты мониторинга дрифта
 │
+├── 📂 airflow/                      # Airflow DAGs
+│   ├── 📂 dags/
+│   └── 📄 README.md
+│
+├── 📂 infra/
+│   └── 📂 terraform/               # Terraform IaC (VPC/K8S/Storage/Monitoring)
+│
+├── 📂 monitoring/                   # Prometheus/Grafana/Loki configs and runbook
+│
 ├── 📂 src/                          # Исходный код проекта
 │   ├── 📂 data/                    # Обработка данных
 │   │   ├── __init__.py
@@ -279,6 +288,7 @@ uvicorn src.api.app:app --host 0.0.0.0 --port 8000
 - `GET /` - информация об API
 - `GET /health` - health check
 - `GET /model_info` - информация о модели
+- `GET /metrics` - Prometheus метрики
 - `POST /predict` - предсказание для одного клиента
 - `POST /predict_batch` - batch предсказание
 
@@ -317,7 +327,7 @@ curl -X POST "http://localhost:8000/predict" \
 - Swagger UI: http://localhost:8000/docs
 - ReDoc: http://localhost:8000/redoc
 
-### 7️⃣ Мониторинг дрифта данных (PSI)
+### 7️⃣ Мониторинг дрифта данных (PSI + Evidently)
 
 ```bash
 # Мониторинг дрифта
@@ -331,6 +341,18 @@ python src/monitoring/drift_monitor.py \
   --new-data data/processed/test.csv \
   --simulate \
   --drift-factor 0.3
+```
+
+**Evidently AI (опционально):**
+```bash
+# Установить зависимости мониторинга
+pip install -r requirements-monitoring.txt
+
+# Создать отчёт Evidently
+python src/monitoring/evidently_monitor.py \
+  --baseline data/processed/train.csv \
+  --current data/processed/test.csv \
+  --output-dir reports/monitoring
 ```
 
 **Интерпретация PSI:**
@@ -383,6 +405,30 @@ docker rm credit-api
 
 См. подробнее: [DOCKER_INSTRUCTIONS.md](DOCKER_INSTRUCTIONS.md)
 
+## 🧱 Infrastructure as Code (Terraform)
+
+Terraform-конфигурации находятся в `infra/terraform/` и включают модульную
+структуру (VPC, Kubernetes, Storage, Monitoring) и backend для remote state.
+
+Быстрый старт:
+```bash
+cd infra/terraform
+terraform init
+terraform plan -var-file=envs/staging/terraform.tfvars
+```
+
+## 📈 Мониторинг и observability
+
+- Метрики: `/metrics` (Prometheus)
+- Дашборды: `monitoring/grafana/dashboards/credit-api.json`
+- Конфиги Prometheus/Loki/Promtail: `monitoring/`
+- Kubernetes manifests для мониторинга: `k8s/monitoring/`
+
+## 🔁 Airflow переобучение
+
+Airflow DAG находится в `airflow/dags/retrain_credit_default.py`.
+Триггер переобучения: появление новых данных + обнаружение дрифта.
+
 ## 🔄 CI/CD (GitHub Actions)
 
 Автоматизированный pipeline запускается при каждом push/PR:
@@ -391,9 +437,16 @@ docker rm credit-api
 1. **Code Quality** - flake8, black, isort
 2. **Tests** - pytest с coverage
 3. **Data Validation** - Great Expectations
-4. **Docker Build** - сборка и тестирование образа (на main)
+4. **Security Scan** - pip-audit + Trivy
+5. **Build** - сборка и публикация Docker образа (main)
+6. **Deploy** - авторазвертывание в staging/production (main)
+7. **Monitor** - post-deploy проверки и дрейф-скан
 
 Конфигурация: [.github/workflows/ci-cd.yml](.github/workflows/ci-cd.yml)
+
+Для авто-деплоя в Kubernetes настройте secrets:
+`KUBE_CONFIG_DATA_STAGING` и `KUBE_CONFIG_DATA_PRODUCTION`
+(base64-encoded kubeconfig).
 
 ## 🛠️ Технологический стек
 

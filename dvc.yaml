@@ -1,6 +1,6 @@
 stages:
   prepare:
-    cmd: python src/data/make_dataset.py data/raw/UCI_Credit_Card.csv data/processed/
+    cmd: .\venv\Scripts\python.exe src/data/make_dataset.py data/raw/UCI_Credit_Card.csv data/processed/
     deps:
       - src/data/make_dataset.py
       - data/raw/UCI_Credit_Card.csv
@@ -11,7 +11,7 @@ stages:
 
   train:
     cmd: >
-      python src/models/train.py
+      .\venv\Scripts\python.exe src/models/train.py
       --train-data data/processed/train.csv
       --test-data data/processed/test.csv
       --model-type logistic_regression

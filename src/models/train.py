@@ -5,6 +5,7 @@ Model training script with MLflow tracking
 import argparse
 import logging
 from pathlib import Path
+import sys
 import pandas as pd
 import numpy as np
 import joblib
@@ -12,6 +13,9 @@ import json
 
 import mlflow
 import mlflow.sklearn
+
+# Добавляем корень проекта в путь
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from sklearn.model_selection import RandomizedSearchCV, GridSearchCV
 
@@ -273,12 +277,20 @@ def run_experiment(
         model_path = models_dir / f"{model_type}_model.pkl"
         joblib.dump(model, model_path)
         
-        # Логирование модели в MLflow
-        mlflow.sklearn.log_model(
-            model,
-            "model",
-            registered_model_name=f"CreditDefault_{model_type}"
-        )
+        # Логирование модели в MLflow (без регистрации для file store)
+        tracking_uri = mlflow.get_tracking_uri() or ""
+        try:
+            if tracking_uri.startswith("file:"):
+                mlflow.sklearn.log_model(model, "model")
+            else:
+                mlflow.sklearn.log_model(
+                    model,
+                    "model",
+                    registered_model_name=f"CreditDefault_{model_type}"
+                )
+        except Exception as e:
+            logger.warning(f"MLflow model logging fallback: {e}")
+            mlflow.sklearn.log_model(model, "model")
         
         # Сохранение метрик в JSON
         metrics_path = "metrics.json"

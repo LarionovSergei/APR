@@ -1,0 +1,50 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: credit-api-alerts
+  namespace: monitoring
+  labels:
+    release: kps
+spec:
+  groups:
+    - name: credit-api.rules
+      rules:
+        - alert: CreditApiHighErrorRate
+          expr: |
+            (
+              sum(rate(api_requests_total{status_code=~"5.."}[5m]))
+              /
+              sum(rate(api_requests_total[5m]))
+            ) > 0.05
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "High 5xx error rate on credit-api"
+            description: "More than 5% of requests are failing with 5xx for 5 minutes."
+            runbook: "monitoring/runbook.md#high-error-rate"
+
+        - alert: CreditApiHighLatencyP95
+          expr: |
+            histogram_quantile(
+              0.95,
+              sum(rate(api_request_latency_seconds_bucket[5m])) by (le)
+            ) > 1
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "High p95 latency on credit-api"
+            description: "p95 latency is above 1s for 10 minutes."
+            runbook: "monitoring/runbook.md#high-latency"
+
+        - alert: CreditApiNoTraffic
+          expr: |
+            sum(rate(api_requests_total[10m])) == 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "No traffic to credit-api"
+            description: "No requests were recorded in the last 15 minutes."
+            runbook: "monitoring/runbook.md#no-traffic"

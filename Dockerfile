@@ -1,9 +1,10 @@
 # Multi-stage build для оптимизации размера образа
-FROM python:3.9-slim as builder
+FROM python:3.11-slim as builder
 
 # Установка зависимостей для сборки
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN apt-get -o Acquire::Retries=3 update && apt-get install -y --no-install-recommends \
     build-essential \
+    --fix-missing \
     && rm -rf /var/lib/apt/lists/*
 
 # Создание виртуального окружения
@@ -17,7 +18,7 @@ RUN pip install --no-cache-dir --upgrade pip && \
 
 
 # Production stage
-FROM python:3.9-slim
+FROM python:3.11-slim
 
 # Метаданные
 LABEL maintainer="your-email@example.com"
@@ -52,7 +53,7 @@ EXPOSE 8000
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-    CMD python -c "import requests; requests.get('http://localhost:8000/health')" || exit 1
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')" || exit 1
 
 # Команда запуска
 CMD ["uvicorn", "src.api.app:app", "--host", "0.0.0.0", "--port", "8000"]

@@ -1,0 +1,2 @@
+# Optional monitoring dependencies
+evidently>=0.7.20,<1.0.0

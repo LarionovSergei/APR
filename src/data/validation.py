@@ -2,11 +2,15 @@
 Data validation using Great Expectations
 Валидация данных для кредитного скоринга
 """
+import argparse
 import logging
 from pathlib import Path
 import pandas as pd
 import great_expectations as gx
-from great_expectations.core.expectation_configuration import ExpectationConfiguration
+from great_expectations.core import ExpectationSuite
+from great_expectations.expectations.expectation_configuration import (
+    ExpectationConfiguration,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -52,7 +56,7 @@ class CreditDataValidator:
         
         return self.context
     
-    def create_expectation_suite(self):
+    def create_expectation_suite(self, columns=None):
         """
         Создание набора ожиданий (expectations) для валидации
         """
@@ -61,32 +65,35 @@ class CreditDataValidator:
         if self.context is None:
             self.initialize_context()
         
-        try:
-            # Удаляем существующую suite если есть
-            self.context.delete_expectation_suite(self.suite_name)
-            logger.info("Deleted existing expectation suite")
-        except Exception:
-            pass
+        expectations = self._get_expectations(columns)
         
-        # Создаём новую suite
-        suite = self.context.create_expectation_suite(
-            expectation_suite_name=self.suite_name,
-            overwrite_existing=True
-        )
+        # GE v0.x/1.x совместимость
+        if hasattr(self.context, "create_expectation_suite"):
+            try:
+                self.context.delete_expectation_suite(self.suite_name)
+                logger.info("Deleted existing expectation suite")
+            except Exception:
+                pass
+            
+            suite = self.context.create_expectation_suite(
+                expectation_suite_name=self.suite_name,
+                overwrite_existing=True
+            )
+            
+            for exp_config in expectations:
+                suite.add_expectation(expectation_configuration=exp_config)
+            
+            self.context.save_expectation_suite(suite, self.suite_name)
+        else:
+            suite = ExpectationSuite(name=self.suite_name)
+            for exp_config in expectations:
+                suite.add_expectation_configuration(exp_config)
+            self.context.suites.add_or_update(suite)
         
-        # Добавляем expectations
-        expectations = self._get_expectations()
-        
-        for exp_config in expectations:
-            suite.add_expectation(expectation_configuration=exp_config)
-        
-        # Сохраняем suite
-        self.context.save_expectation_suite(suite, self.suite_name)
         logger.info(f"Created expectation suite with {len(expectations)} expectations")
-        
         return suite
     
-    def _get_expectations(self):
+    def _get_expectations(self, columns=None):
         """
         Определение набора правил валидации
         
@@ -106,7 +113,7 @@ class CreditDataValidator:
         for col in required_columns:
             expectations.append(
                 ExpectationConfiguration(
-                    expectation_type="expect_column_to_exist",
+                    type="expect_column_to_exist",
                     kwargs={"column": col}
                 )
             )
@@ -115,7 +122,7 @@ class CreditDataValidator:
         for col in required_columns:
             expectations.append(
                 ExpectationConfiguration(
-                    expectation_type="expect_column_values_to_not_be_null",
+                    type="expect_column_values_to_not_be_null",
                     kwargs={"column": col}
                 )
             )
@@ -125,7 +132,7 @@ class CreditDataValidator:
         # LIMIT_BAL: положительный кредитный лимит
         expectations.append(
             ExpectationConfiguration(
-                expectation_type="expect_column_values_to_be_between",
+                type="expect_column_values_to_be_between",
                 kwargs={"column": "LIMIT_BAL", "min_value": 0, "max_value": 10000000}
             )
         )
@@ -133,7 +140,7 @@ class CreditDataValidator:
         # AGE: разумный возраст клиента
         expectations.append(
             ExpectationConfiguration(
-                expectation_type="expect_column_values_to_be_between",
+                type="expect_column_values_to_be_between",
                 kwargs={"column": "AGE", "min_value": 18, "max_value": 100}
             )
         )
@@ -141,7 +148,7 @@ class CreditDataValidator:
         # SEX: 1 или 2
         expectations.append(
             ExpectationConfiguration(
-                expectation_type="expect_column_values_to_be_in_set",
+                type="expect_column_values_to_be_in_set",
                 kwargs={"column": "SEX", "value_set": [1, 2]}
             )
         )
@@ -149,7 +156,7 @@ class CreditDataValidator:
         # EDUCATION: 1, 2, 3, или 4
         expectations.append(
             ExpectationConfiguration(
-                expectation_type="expect_column_values_to_be_in_set",
+                type="expect_column_values_to_be_in_set",
                 kwargs={"column": "EDUCATION", "value_set": [1, 2, 3, 4]}
             )
         )
@@ -157,31 +164,40 @@ class CreditDataValidator:
         # MARRIAGE: 1, 2, или 3
         expectations.append(
             ExpectationConfiguration(
-                expectation_type="expect_column_values_to_be_in_set",
+                type="expect_column_values_to_be_in_set",
                 kwargs={"column": "MARRIAGE", "value_set": [1, 2, 3]}
             )
         )
         
-        # 4. Проверка типов данных
+        # 4. Проверка типов данных (разрешаем int32/int64)
         numeric_columns = required_columns
         for col in numeric_columns:
             expectations.append(
                 ExpectationConfiguration(
-                    expectation_type="expect_column_values_to_be_of_type",
-                    kwargs={"column": col, "type_": "int64"}
+                    type="expect_column_values_to_be_in_type_list",
+                    kwargs={"column": col, "type_list": ["int64", "int32", "int"]}
                 )
             )
         
         # 5. Проверка целевой переменной (если есть)
-        expectations.append(
-            ExpectationConfiguration(
-                expectation_type="expect_column_values_to_be_in_set",
-                kwargs={
-                    "column": "default.payment.next.month",
-                    "value_set": [0, 1]
-                }
-            )
-        )
+        target_candidates = [
+            "default.payment.next.month",
+            "default payment next month",
+            "default",
+        ]
+        if columns is not None:
+            for target_col in target_candidates:
+                if target_col in columns:
+                    expectations.append(
+                        ExpectationConfiguration(
+                            type="expect_column_values_to_be_in_set",
+                            kwargs={
+                                "column": target_col,
+                                "value_set": [0, 1]
+                            }
+                        )
+                    )
+                    break
         
         return expectations
     
@@ -201,17 +217,19 @@ class CreditDataValidator:
         if self.context is None:
             self.initialize_context()
         
-        # Создаём suite если ещё не создана
-        try:
-            suite = self.context.get_expectation_suite(self.suite_name)
-        except Exception:
-            suite = self.create_expectation_suite()
+        # Создаём suite на основе текущих колонок
+        suite = self.create_expectation_suite(columns=df.columns)
         
-        # Создаём Validator
-        validator = self.context.sources.pandas_default.read_dataframe(df)
-        
-        # Выполняем валидацию
-        results = validator.validate(expectation_suite=suite)
+        # Создаём Validator (GE v0.x/1.x совместимость)
+        if hasattr(self.context, "data_sources"):
+            validator = self.context.data_sources.pandas_default.read_dataframe(df)
+            results = validator.validate(suite)
+        elif hasattr(self.context, "sources"):
+            validator = self.context.sources.pandas_default.read_dataframe(df)
+            results = validator.validate(expectation_suite=suite)
+        else:
+            validator = self.context.get_validator(batch_data=df, expectation_suite=suite)
+            results = validator.validate()
         
         # Анализ результатов
         success = results.success
@@ -227,7 +245,12 @@ class CreditDataValidator:
             # Выводим детали ошибок
             for result in results.results:
                 if not result.success:
-                    logger.error(f"Failed: {result.expectation_config.expectation_type}")
+                    expectation_type = getattr(
+                        result.expectation_config,
+                        "expectation_type",
+                        getattr(result.expectation_config, "type", "unknown")
+                    )
+                    logger.error(f"Failed: {expectation_type}")
                     logger.error(f"  Column: {result.expectation_config.kwargs.get('column', 'N/A')}")
             
             if raise_on_error:
@@ -279,22 +302,32 @@ def validate_credit_data(data, raise_on_error=False):
 
 
 if __name__ == "__main__":
-    # Пример использования
-    import sys
-    
     logging.basicConfig(level=logging.INFO)
     
-    print("Data Validation Module (Great Expectations)")
-    print("="*60)
+    parser = argparse.ArgumentParser(
+        description="Validate credit data with Great Expectations"
+    )
+    parser.add_argument(
+        "data_file",
+        type=str,
+        help="Path to CSV file for validation"
+    )
+    parser.add_argument(
+        "--raise-on-error",
+        action="store_true",
+        help="Fail with non-zero exit code if validation fails"
+    )
     
-    if len(sys.argv) > 1:
-        file_path = sys.argv[1]
-        print(f"Validating file: {file_path}")
-        results = validate_credit_data(file_path)
-        print(f"\nValidation {'PASSED' if results['success'] else 'FAILED'}")
-        print(f"Successful: {results['successful']}/{results['total_expectations']}")
-    else:
-        print("Usage: python src/data/validation.py <data_file.csv>")
-        print("\nOr import in your code:")
-        print("  from src.data.validation import validate_credit_data")
-        print("  results = validate_credit_data(df)")
+    args = parser.parse_args()
+    
+    print("Data Validation Module (Great Expectations)")
+    print("=" * 60)
+    print(f"Validating file: {args.data_file}")
+    
+    results = validate_credit_data(
+        args.data_file,
+        raise_on_error=args.raise_on_error
+    )
+    
+    print(f"\nValidation {'PASSED' if results['success'] else 'FAILED'}")
+    print(f"Successful: {results['successful']}/{results['total_expectations']}")

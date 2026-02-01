@@ -1,0 +1,15 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - alert_rules.yml
+
+scrape_configs:
+  - job_name: "credit-api"
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - "credit-api.default.svc.cluster.local:8000"
+        labels:
+          app: "credit-api"
